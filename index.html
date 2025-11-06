@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Star Wars</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 600px;
+            height: 100vh;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #b153c088;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .search-container {
+            background-color: #b153c056;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 0 auto;
+        }
+        div {
+            display: flex;
+            flex-direction: column;
+            align-content: center;
+            width: 80%;
+        }
+        h1 {
+            width: 400px;
+            font-size: 24px;
+        }
+        input[type="text"] {
+            width: 90%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 0 auto;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #b253c0;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        button:hover {
+            background-color: #8a2775;
+        }
+        #result {
+            margin-top: 20px;
+            min-height: 50px;
+        }
+        .character-card {
+            background: #b153c056;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin: 0 auto;
+        }
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+        .error {
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="search-container">
+        <h1>🔍 Buscar personaje de Star Wars</h1>
+        <div>
+            <input type="text" id="characterName" placeholder="Escribe un nombre (ej: skywalker, leia, vader)">
+            <button onclick="searchCharacter()">Buscar Personaje</button>
+        </div>
+    </div>
+    <div id="result"></div>
+
+    <script>
+        const BASE_URL = "https://swapi.dev/api";
+
+        async function searchCharacter() {
+            const characterName = document.getElementById('characterName').value.trim();
+            const resultDiv = document.getElementById('result');
+            
+            if (!characterName) {
+                resultDiv.innerHTML = '<p class="error">Por favor, escribe el nombre de un personaje.</p>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<p class="loading">Buscando en la galaxia...</p>';
+            
+            try {
+                const response = await fetch(`${BASE_URL}/people/?search=${encodeURIComponent(characterName)}`);
+                if (!response.ok) {
+                    throw new Error('No se pudo conectar con la API');
+                }
+                
+                const data = await response.json();
+                if (data.count === 0 || data.results.length === 0) {
+                    resultDiv.innerHTML = `<p class="error">No se encontró ningún personaje llamado "${characterName}".</p>`;
+                    return;
+                }
+                
+                const character = data.results[0];
+                displayCharacter(character);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `<p class="error">Error: ${error.message}. Verifica tu conexión e intenta nuevamente.</p>`;
+            }
+        }
+
+        function displayCharacter(character) {
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = `
+                <div class="character-card">
+                    <h2>${character.name}</h2>
+                    <p><strong>📏 Altura:</strong> ${character.height} cm</p>
+                    <p><strong>⚖️ Peso:</strong> ${character.mass} kg</p>
+                    <p><strong>👱 Color de pelo:</strong> ${character.hair_color}</p>
+                    <p><strong>🎨 Color de piel:</strong> ${character.skin_color}</p>
+                    <p><strong>👁️ Color de ojos:</strong> ${character.eye_color}</p>
+                    <p><strong>🎂 Año de nacimiento:</strong> ${character.birth_year}</p>
+                    <p><strong>⚧️ Género:</strong> ${character.gender}</p>
+                </div>
+            `;
+        }
+        document.getElementById('characterName').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                searchCharacter();
+            }
+        });
+    </script>
+</body>
+</html>
